@@ -1,9 +1,7 @@
-const { Sequelize, DataTypes, Op } = require('sequelize');
+const { Sequelize, DataTypes } = require('sequelize');
 const path = require('path');
 
-// Load `server/.env` if not already loaded (scripts sometimes import models before dotenv).
 if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL && !process.env.PG_CONNECTION_STRING) {
-  // eslint-disable-next-line global-require
   require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 }
 
@@ -13,7 +11,6 @@ const DATABASE_URL =
   process.env.PG_CONNECTION_STRING;
 
 if (!DATABASE_URL) {
-  // Keep the error message clear so setup is obvious.
   throw new Error(
     'Missing DATABASE_URL. Set DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DBNAME in server/.env'
   );
@@ -163,27 +160,6 @@ const RewardConfig = sequelize.define(
   }
 );
 
-function addMongoIdAlias(model) {
-  const baseToJSON = model.prototype.toJSON;
-  // eslint-disable-next-line no-param-reassign
-  model.prototype.toJSON = function toJSON() {
-    const json = baseToJSON.call(this);
-    if (json && json.id !== undefined && json._id === undefined) {
-      json._id = json.id;
-    }
-    return json;
-  };
-}
-
-[
-  Admin,
-  Collector,
-  Household,
-  Pickup,
-  Report,
-  RewardConfig,
-].forEach(addMongoIdAlias);
-
 // Associations
 Pickup.belongsTo(Collector, { foreignKey: 'collectorId' });
 Pickup.belongsTo(Household, { foreignKey: 'householdId' });
@@ -196,8 +172,6 @@ Household.hasMany(Report, { foreignKey: 'householdId' });
 module.exports = {
   sequelize,
   Sequelize,
-  DataTypes,
-  Op,
   Admin,
   Collector,
   Household,
@@ -205,4 +179,3 @@ module.exports = {
   Report,
   RewardConfig,
 };
-
